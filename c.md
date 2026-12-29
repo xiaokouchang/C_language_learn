@@ -303,9 +303,287 @@ again:
 
 ## 类型
 
-库函数
+常用的库函数
 
 自定义函数
+
+## 常用的库函数
+
+### strlen
+
+```c
+//strlen函数返回的是在字符串中'\0'前面出现的字符个数(不包含'\0)
+//参数指向的字符串必须要以'\0'结束
+//注意函数的返回值为size_t,是无符号的
+size_t strlen(const char * str);
+
+//计数器方式
+int my_strlen(const char * str)
+{
+	int count = 0;
+	while(*str)
+	{
+		count++;
+		str++;
+	}
+	return count;
+}
+//不能创建临时变量计数器
+//递归
+int my_strlen(const char * str)
+{
+	if(*str == '\0')
+    {
+		return 0;
+    }
+	else
+    {
+		return 1+my_strlen(str+1);
+    }
+}
+//指针-指针的方式
+int my_strlen(char *s)
+{
+	char *p = s;
+	while(*p != ‘\0’)
+    {
+		p++;
+    }
+	return p-s;
+}
+```
+
+### strcpy
+
+```c
+//源字符串必须以'\0'结束,会将源字符串中的'\0'拷贝到目标空间
+//目标空间必须足够大,以确保能存放源字符串,目标空间必须可变
+char* strcpy(char * destination, const char * source );
+
+
+char *my_strcpy(char *dest, const char*src)
+{
+	char *ret = dest;
+	assert(dest &&src);
+	while((*dest++ = *src++));
+	return ret;
+}
+```
+
+### strcat
+
+```c
+//源字符串必须以'\0'结束,目标空间必须有足够的大,能容纳下源字符串的内容,目标空间必须可修改。不允许字符串自己给自己追加
+char * strcat ( char * destination, const char * source );
+
+char *my_strcat(char *dest, const char*src)
+{
+	char *ret = dest;
+	assert(dest && src);
+	while(*dest)
+	{
+		dest++;
+	}
+	while((*dest++ = *src++));
+	return ret;
+}
+```
+
+### strcmp
+
+```c
+//第一个字符串大于第二个字符串,则返回大于0的数字
+//第一个字符串等于第二个字符串,则返回0
+//第一个字符串小于第二个字符串,则返回小于0的数字
+
+int my_strcmp (const char * src, const char * dst)
+{
+	int ret = 0 ;
+	assert(src && dest);
+	while( ! (ret = *(unsigned char *)src - *(unsigned char *)dst) && *dst)
+    {
+		++src, ++dst;
+    }
+	if ( ret < 0 )
+    {
+		ret = -1 ;
+    }
+	else if ( ret > 0 )
+    {
+		ret = 1 ;
+    }
+	return( ret );
+}
+```
+
+### strncpy
+
+```c
+//拷贝num个字符从源字符串到目标空间,如果源字符串的长度小于num,则拷贝完源字符串之后
+//在目标的后边追加0,直到num个
+char * strncpy ( char * destination, const char * source, size_t num);
+```
+
+### strncat
+
+```c
+//将source的前num个字符追加到destination,并且额外追加一个结尾\0
+//如果source里C字符串的实际长度小于num,则只复制到它自带的终止符为止
+char * strncat ( char * destination, const char * source, size_t num);
+
+
+```
+
+### strncmp
+
+```c
+//比较到出现另个字符不一样或者一个字符串结束或者num个字符全部比较完
+int strncmp(const char * str1, const char * str2, size_t num);
+
+```
+
+### strstr
+
+```c
+//返回指向str1中第一次出现str2的指针,如果str2不是str1的子串,返回空指针NULL
+char * strstr ( const char *str1, const char * str2);
+
+char * strstr (const char * str1, const char * str2)
+{
+	char *cp = (char *) str1;
+	char *s1, *s2;
+	if ( !*str2 )
+    {
+		return((char *)str1);
+    }
+	while (*cp)
+	{
+		s1 = cp;
+		s2 = (char *) str2;
+		while ( *s1 && *s2 && !(*s1-*s2) )
+        {
+            s1++, s2++;
+		}
+		if (!*s2)
+        {
+			return(cp);
+        }
+		cp++;
+	}
+	return(NULL);
+}
+```
+
+### strtok
+
+```c
+//sep参数是个字符串,定义了用作分隔符的字符集合
+//第一个参数指定一个字符串,它包含了0个或者多个由sep字符串中一个或者多个分隔符分割的标记
+//strtok函数找到str中的下一个标记,并将其用\0结尾,返回一个指向这个标记的指针。
+//(注：strtok函数会改变被操作的字符串,所以在使用strtok函数切分的字符串一般都是临时拷贝的内容并且可修改)
+//strtok函数的第一个参数不为NULL,函数将找到str中第一个标记，strtok函数将保存它在字符串中的位置。
+//strtok函数的第一个参数为NULL,函数将在同一个字符串中被保存的位置开始，查找下一个标记如果字符串中不存在更多的标记,则返回NULL指针
+char * strtok ( char * str, const char * sep );
+```
+
+### strerror
+
+```c
+//返回错误码,所对应的错误信息
+char * strerror(int errnum);
+```
+
+### memcpy
+
+```c
+void * memcpy ( void * destination, const void * source, size_t num );
+//函数memcpy从source的位置开始向后复制num个字节的数据到destination的内存位置
+//这个函数在遇到'\0'的时候并不会停下来
+//如果source和destination有任何的重叠,复制的结果都是未定义的
+
+void * memcpy ( void * dst, const void * src, size_t count)
+{
+	void * ret = dst;
+	assert(dst&&src);
+	while (count--) 
+    {
+		*(char *)dst = *(char*)src;
+		dst = (char *)dst + 1;
+		src = (char *)src + 1;
+	}
+	return(ret);
+}
+```
+
+### memmove
+
+```c
+//和memcpy的差别就是memmove函数处理的源内存块和目标内存块是可以重叠的
+//如果源空间和目标空间出现重叠,就得使用memmove函数处理
+void * memmove( void * destination, const void * source, size_t num);
+
+
+void * memmove ( void * dst, const void * src, size_t count)
+{
+	void * ret = dst;
+	if (dst <= src || (char *)dst >= ((char *)src + count))
+    {
+		while (count--)
+        {
+			*(char *)dst = *(char *)src;
+			dst = (char *)dst + 1;
+			src = (char *)src + 1;
+		}
+	}
+	else 
+    {
+		dst = (char *)dst + count - 1;
+		src = (char *)src + count - 1;
+        while (count--)
+        {
+			*(char *)dst = *(char *)src;
+			dst = (char *)dst - 1;
+			src = (char *)src - 1;
+		}
+	}
+	return(ret);
+}
+```
+
+### memcmp
+
+```c
+//比较从ptr1和ptr2指针开始的num个字节
+//返回＜0:ptr1内存小于ptr2
+//返回0:前num字节内容完全一样
+//返回＞0:ptr1这块内存大于ptr2
+int memcmp (const void * ptr1,const void * ptr2,size_t num);
+```
+
+### 字符分类函数
+
+| 函数     | 参数符合以下条件返回真                                       |
+| -------- | ------------------------------------------------------------ |
+| iscntrl  | 任何控制字符                                                 |
+| isspace  | 空白字符：空格，换页'\f'，换行'\n'，回车'\r'，制表符'\t'，垂直制表符'\v' |
+| isdigit  | 十进制数字0~9                                                |
+| isxdigit | 十六进制数字，包括所有十进制数字，小写字母a~f，大写字母A~F   |
+| islower  | 小写字母a~z                                                  |
+| isupper  | 大写字母A~Z                                                  |
+| isalpha  | 字母a~z或A~Z                                                 |
+| isalnum  | 字母或者数字，a~z、A~Z，0~9                                  |
+| ispunct  | 标点符号，任何不属于数字或者字母的图形字符(可打印)           |
+| isgraph  | 任何图形字符                                                 |
+| isprint  | 任何可打印字符，包括图形字符和空白字符                       |
+
+### 字符转换
+
+```c
+int tolower ( int c );//转成小写
+int toupper ( int c );//转成大写
+```
+
+
 
 ## 实参和形参
 
@@ -1048,6 +1326,36 @@ int* arr3[5];//一个数组,有五个元素,每个元素是一个整形指针
 
 ![](D:\VS_code\学习\编程\c\图片\整形指针数组.png)
 
+## 数组指针
+
+**含义**：能够指向数组的指针，是指针。
+
+```c
+int *p1[10];//指针数组
+int (*p2)[10];//数组指针
+//解释：p2先和*结合,说明p2是一个指针变量,指向的是一个大小为10个整型的数组。所以p2是一个指针,指向一个数组,叫数组指针
+//注意：[]的优先级要高于*号的,所以必须加上()来保证p2先和*结合。
+```
+
+二维数组的首元素是二维数组的第一行，可以通过数组指针来接收
+
+
+
+```c
+int arr[5];//int数组,5个int元素
+int *parr1[10];//10个int指针的数组(指针数组),数组里存放的是int*
+int (*parr2)[10];//指向含10个int的数组的指针(数组指针)
+int (*parr3[10])[5];//存放10个指向int[5]的数组指针的数组(数组指针)
+```
+
+
+
+## &数组名 VS 数组名
+
+&arr是数组的地址。数组的地址+1，跳过整个数组的大小。
+
+数组名是数组首元素的地址，数组首元素的地址+1，跳到数组下一个元素。
+
 ## const修饰指针变量
 
 1. const如果放在*的左边，修饰的是指针指向的内容，保证指针指向的内容不能通过指针来改
@@ -1094,6 +1402,609 @@ int main()
 	return 0;
 }
 ```
+
+## 字符指针
+
+```c
+//将常量字符串的首字符h的地址存放到指针变量pstr中
+const char* pstr = "hello world";
+```
+
+```c
+//str3和str4指向的是一个同一个常量字符串。C/C++会把常量字符串存储到单独的一个内存区域,当几个指针。
+//指向同一个字符串的时候,他们实际会指向同一块内存。
+//用相同的常量字符串去初始化不同的数组的时候就会开辟出不同的内存块。所以str1和str2不同，str3和str4不同。
+char str1[] = "hello bit.";
+char str2[] = "hello bit.";
+const char *str3 = "hello bit.";
+const char *str4 = "hello bit.";
+if(str1 ==str2)
+	printf("str1 and str2 are same\n");
+else
+	printf("str1 and str2 are not same\n");
+if(str3 ==str4)
+	printf("str3 and str4 are same\n");
+else
+	printf("str3 and str4 are not same\n");
+```
+
+## 函数指针
+
+**含义**：保存函数的地址
+
+```c
+//尝试调用位于内存地址0处的函数
+//void (*)():函数指针类型,指向一个无参数、无返回值的函数
+//(void (*)())0:把整数0强制转换成这个函数指针类型,也就是让这个函数指针的值为地址0
+//*(void (*)())0:解引用这个函数指针,对于函数指针,解引用本质还是得到函数本身
+//(...)():调用这个函数
+(*(void (*)())0)();
+
+//代码2
+//signal是函数,接收int+一个void(*)(int)的函数指针;返回值同样是void(*)(int)类型的函数指针
+
+//void(*)(int):函数指针类型,指向参数为int、返回void的函数
+//signal(int, void(*)(int)):signal是一个函数,两个形参:
+//第一个:int
+//第二个:函数指针void(*)(int)
+//外层void (* ... )(int):代表signal的返回值,也是一个函数指针:指向接收int、返回void的函数
+void (*signal(int , void(*)(int)))(int);
+
+//简化
+typedef void(*pfun_t)(int);
+pfun_t signal(int, pfun_t);
+```
+
+## 函数指针数组
+
+**含义**：将函数的地址保存到一个数组中。
+
+```c
+//p先和[]结合,说明p是数组,数组的内容是int (*)()类型的函数指针
+int (*p[10])();
+```
+
+**用途**
+
+```c
+#include <stdio.h>
+int add(int a, int b)
+{
+	return a + b;
+}
+int sub(int a, int b)
+{
+	return a - b;
+}
+int mul(int a, int b)
+{
+	return a*b;
+}
+int div(int a, int b)
+{
+	return a / b;
+}
+int main()
+{
+    int x, y;
+	int input = 1;
+	int ret = 0;
+    int (*p[5])(int x, int y) = { 0, add, sub, mul, div }; //函数指针数组,转移表
+	while (input)
+	{
+		printf( "*****************************\n" );
+		printf( "*****  1:add *** 2:sub  *****\n" );
+		printf( "*****  3:mul *** 4:div  *****\n" );
+		printf( "*****************************\n" );
+		printf( "请选择:" );
+		scanf("%d", &input);
+		if ((input <= 4 && input >= 1))
+		{
+			printf( "输入操作数:" );
+			scanf( "%d %d", &x, &y);
+			ret = (*p[input])(x, y);
+		}
+		else
+        {
+			printf( "输入有误\n" );
+			printf( "ret = %d\n", ret);
+		}
+	return 0;
+}
+```
+
+## 指向函数指针数组的指针
+
+指向函数指针数组的指针是一个指针，指针指向一个数组，数组的元素都是函数指针
+
+```c
+void test(const char* str)
+{
+	printf("%s\n", str);
+}
+int main()
+{
+	//函数指针pfun
+	void (*pfun)(const char*) = test;
+	//函数指针的数组pfunArr
+	void (*pfunArr[5])(const char* str);
+	pfunArr[0] = test;
+	//指向函数指针数组pfunArr的指针ppfunArr
+	void (*(*ppfunArr)[5])(const char*) = &pfunArr;
+	return 0;
+}
+```
+
+## 回调函数
+
+**含义**：通过函数指针调用的函数。如果你把函数的指针（地址）作为参数传递给另一个函数，当这个指针被用来调用其所指向的函数
+
+回调函数不是由该函数的实现方直接调用，而是在特定的事件或条件发生时由另外的一方调用的，用于对该事件或条件进行响应。
+
+```c
+//qsort用来排序任意类型数组,需要自定义实现比较函数
+//使用
+#include <stdio.h>
+//qosrt函数的使用需要实现比较函数
+int int_cmp(const void * p1, const void * p2)
+{
+	return (*(int*)p1 - *(int*)p2);
+}
+int main()
+{
+	int arr[] = { 1, 3, 5, 7, 9, 2, 4, 6, 8, 0 };
+	int i = 0;
+	qsort(arr, sizeof(arr) / sizeof(arr[0]), sizeof (int), int_cmp);
+	for (i = 0; i< sizeof(arr) / sizeof(arr[0]); i++)
+	{
+		printf( "%d ", arr[i]);
+	}
+	printf("\n");
+	return 0;
+}
+
+
+//模拟实现
+#include <stdio.h>
+int int_cmp(const void * p1, const void * p2)
+{
+	return (*( int *)p1 - *(int *) p2);
+}
+void _swap(void *p1, void * p2, int size)
+{
+	int i = 0;
+	for (i = 0; i< size; i++)
+	{
+		char tmp = *((char*)p1 + i);
+		*(( char*)p1 + i) = *((char*) p2 + i);
+		*(( char *)p2 + i) = tmp;
+	}
+}
+void bubble(void *base, int count , int size, int(*cmp )(void *, void *))
+{
+	int i = 0;
+	int j = 0;
+    for (i = 0; i< count - 1; i++)
+	{
+		for (j = 0; j<count-i-1; j++)
+		{
+			if (cmp ((char *) base + j*size , (char *)base + (j + 1)*size) > 0)
+			{
+				_swap(( char *)base + j*size, (char *)base + (j + 1)*size, size);
+			}
+		}
+	}
+}
+int main()
+{
+	int arr[] = { 1, 3, 5, 7, 9, 2, 4, 6, 8, 0 };
+	//char *arr[] = {"aaaa","dddd","cccc","bbbb"};
+	int i = 0;
+	bubble(arr, sizeof(arr) / sizeof(arr[0]), sizeof (int), int_cmp);
+	for (i = 0; i< sizeof(arr) / sizeof(arr[0]); i++)
+	{
+		printf( "%d ", arr[i]);
+	}
+	printf("\n");
+	return 0;
+}
+```
+
+## sizeof与指针和数组
+
+sizeof(数组名)，这里的数组名表示整个数组，计算的是整个数组的大小。
+
+&数组名，这里的数组名表示整个数组，取出的是整个数组的地址。
+
+除此之外所有的数组名都表示首元素的地址。
+
+```c
+//一维数组
+int a[] = {1,2,3,4};
+//数组名,表示数组大小
+printf("%d\n",sizeof(a));       //16
+//数组到指针的隐式类型转换,变成int*,指针大小为8
+printf("%d\n",sizeof(a+0));     //8
+//*a表示第1个元素的大小,为int
+printf("%d\n",sizeof(*a));      //4
+//a+1指向第2个元素是int*的指针
+printf("%d\n",sizeof(a+1));     //8
+//a[1]是第2个元素的大小为4
+printf("%d\n",sizeof(a[1]));    //4
+//&a是数组指针,类型int (*)[4],本质还是指针
+printf("%d\n",sizeof(&a));      //8
+//&a是取数组地址,*&a是解引用数组指针,得到数组本身
+printf("%d\n",sizeof(*&a));     //16
+//&a是数组指针;&a + 1仍然是数组指针,指针大小
+printf("%d\n",sizeof(&a+1));    //8
+//&a[0]是首元素地址,int*
+printf("%d\n",sizeof(&a[0]));   //8
+//&a[0]+1指向第二个int的int*,指针
+printf("%d\n",sizeof(&a[0]+1)); //8
+
+
+//字符数组
+char arr[] = {'a','b','c','d','e','f'};
+//arr是数组名
+//arr在sizeof中不发生数组退化,代表整个数组,6个char,每个1字节
+printf("%d\n", sizeof(arr));//6
+//arr+0:数组名退化为首元素指针char*,指针大小为8。
+printf("%d\n", sizeof(arr+0));//8
+//*arr等价arr[0],类型是char,大小为1
+printf("%d\n", sizeof(*arr));//1
+//arr[1]是char类型,大小是1
+printf("%d\n", sizeof(arr[1]));//1
+//&arr是数组指针char (*)[6],本质还是指针,大小是8
+printf("%d\n", sizeof(&arr));//8
+//&arr+1仍然是数组指针,指针类型,大小是8
+printf("%d\n", sizeof(&arr+1));//8
+//&arr[0] + 1是char*,指针,大小是8
+printf("%d\n", sizeof(&arr[0]+1));//8
+
+//arr退化为&arr[0],数组末尾没有'\0',函数会继续扫描数组后面未知内存,直到碰到0字节。结果是任意值
+printf("%d\n", strlen(arr));
+//arr + 0和arr地址、类型完全一样,结果不确定。
+printf("%d\n", strlen(arr+0));
+//*arr是'a',是char数值(97),不是指针。把这个整数强行当成地址去访问内存,非法访问,程序崩溃。
+printf("%d\n", strlen(*arr));
+//arr[1]是'b',数值98。拿字符的值当内存地址,非法访问,程序崩溃
+printf("%d\n", strlen(arr[1]));
+//&arr是char (*)[6],传参隐式转为char*,地址等于数组首地址。后续扫描没有保证遇到'\0',结果不确定
+printf("%d\n", strlen(&arr));
+//&arr是数组指针,+1一次性跳过整个数组(偏移6字节),指向数组后方未知内存。从这里向后找'\0',结果随机。
+printf("%d\n", strlen(&arr+1));
+//&arr[0] + 1等价&arr[1],指向'b',从这个位置向后扫描,没有终止符保证,结果随机。
+printf("%d\n", strlen(&arr[0]+1));
+
+
+//字符数组
+char arr[] = "abcdef";
+//sizeof内数组不退化,整个数组包含'\0',7个char。
+printf("%d\n", sizeof(arr)); 
+//arr+0是表达式,数组退化成char*,指针大小是8
+printf("%d\n", sizeof(arr+0));
+//*arr是char('a'),大小是1
+printf("%d\n", sizeof(*arr));
+//arr[1]是char('b'),大小是1
+printf("%d\n", sizeof(arr[1]));
+//&arr类型char (*)[7]数组指针,指针占8个字节
+printf("%d\n", sizeof(&arr));
+//&arr + 1,仍然是数组指针,指针占8
+printf("%d\n", sizeof(&arr+1));
+//&arr[0]+1是char*,指针占8。
+printf("%d\n", sizeof(&arr[0]+1));//8
+
+//arr退化成&arr[0],从a到f,然后遇到'\0',不计入终止符,结果是6
+printf("%d\n", strlen(arr));
+//arr+0和arr地址一样,结果是6。
+printf("%d\n", strlen(arr+0));
+//*arr是'a',值97,把97直接当成内存地址访问,程序崩溃
+printf("%d\n", strlen(*arr));
+//arr[1]是'b',值98,把98直接当成内存地址访问,程序崩溃
+printf("%d\n", strlen(arr[1]));
+//&arr是数组指针,传参隐转为char*,地址等于数组首地址
+printf("%d\n", strlen(&arr));
+//&arr是指向长度为7的数组的指针,+1向后偏移7字节,指向数组后面未知内存
+printf("%d\n", strlen(&arr+1));
+//&arr[0]+1等价&arr[1],从'b'开始：b c d e f \0,一共5个有效字符
+printf("%d\n", strlen(&arr[0]+1));
+
+
+//字符指针
+char *p = "abcdef";
+//p类型是char*,指针变量,大小为8
+printf("%d\n", sizeof(p));
+//p+1是char*指针,指针大小为8
+printf("%d\n", sizeof(p+1));
+//*p是char('a'),大小是1
+printf("%d\n", sizeof(*p));
+//p[0]等价*p,类型是char,大小是1
+printf("%d\n", sizeof(p[0]));
+//&p是char**(指向指针变量p的指针),指针大小是8
+printf("%d\n", sizeof(&p));
+//&p是char**,+1后仍然是char**指针,大小是8
+printf("%d\n", sizeof(&p+1));
+//&p[0]+1是char*指针,大小是8
+printf("%d\n", sizeof(&p[0]+1));
+//p指向'a',往后走到'\0',有效字符是6个
+printf("%d\n", strlen(p));
+//p+1指向'b'：b c d e f \0,一共5个
+printf("%d\n", strlen(p+1));
+//*p是'a',数值是97,传整数当地址,非法访问
+printf("%d\n", strlen(*p));
+//p[0]就是'a'
+printf("%d\n", strlen(p[0]));
+//&p是char**,隐式转换为char*,此时访问的是指针变量p本身这块栈内存,结果随机
+printf("%d\n", strlen(&p));
+//&p+1指向指针变量p的后方栈内存,结果随机
+printf("%d\n", strlen(&p+1));
+//&p[0]+1等价于p + 1,指向'b',结果是5
+printf("%d\n", strlen(&p[0]+1));
+
+
+//二维数组
+int a[3][4] = {0};
+//sizeof中数组名不退化,取整个二维数组总大小,结果为3*4*4=48
+printf("%d\n",sizeof(a));
+//a[0][0]是单个int元素,结果为4
+printf("%d\n",sizeof(a[0][0]));
+//a[0]代表第0行这个一维数组,sizeof里面不退化,结果是4*4=16
+printf("%d\n",sizeof(a[0]));
+//a[0]+1,一维数组退化成int*,指针,结果是8
+printf("%d\n",sizeof(a[0]+1));
+//*(a[0]+1)等价a[0][1],单个int,结果是4
+printf("%d\n",sizeof(*(a[0]+1)));
+//a在表达式退化为指向一维数组的指针int (*)[4],a+1是数组指针,指针大小为8
+printf("%d\n",sizeof(a+1));
+//a+1指向第1行,解引用得到第1行一维数组a[1],sizeof取该行大小,为16
+printf("%d\n",sizeof(*(a+1)));
+//&a[0]是int (*)[4],+1是数组指针,指针大小为8
+printf("%d\n",sizeof(&a[0]+1));
+//&a[0]+1指向a[1],解引用就是一维数组a[1],大小是16
+printf("%d\n",sizeof(*(&a[0]+1)));
+//a退化为数组指针,*a等价于a[0],第一行一维数组,大小是16
+printf("%d\n",sizeof(*a));
+//sizeof只看类型,运行时不访问,a[3]类型是int[4],所以大小是16,虽然下标越界,这里是合法的
+printf("%d\n",sizeof(a[3]));
+```
+
+
+
+## 传参
+
+### 一维数组传参
+
+```c
+//一维数组传参：int  arr[]/int  arr[N]/int*  arr三者形参等价
+//指针数组传参：int* arr[]/int* arr[N]/int** arr三者形参等价
+void test(int arr[])//ok
+{
+}
+void test(int arr[10])//ok
+{
+}
+void test(int* arr)//ok
+{
+}
+void test2(int* arr[20])//ok
+{
+}
+void test2(int** arr)//ok
+{
+}
+int main()
+{
+	int arr[10] = { 0 };
+	int* arr2[20] = { 0 };
+	test(arr);
+	test2(arr2);
+}
+```
+
+### 二维数组传参
+
+```c
+//函数形参的设计只能省略行,不能省略列
+void test(int arr[3][5])//ok
+{}
+void test(int arr[][])//wrong
+{}
+void test(int arr[][5])//ok
+{}
+void test(int *arr)//wrong,类型不匹配,是一维数组传参
+{}
+void test(int* arr[5])//wrong,是指针数组,类型不匹配
+{}
+void test(int (*arr)[5])//ok,是数组指针
+{}
+void test(int **arr)//wrong,是二级指针,类型不匹配
+{}
+int main()
+{
+	int arr[3][5] = {0};
+	test(arr);//退化为指向第一行的指针,类型是：int (*)[5](指向含5个int的数组指针)
+}
+```
+
+### 一级指针传参
+
+```c
+#include <stdio.h>
+void test(int *p, int sz)
+{}
+
+int main()
+{	
+    //方法1
+    int num = 10;
+    test(&num, 1);
+    
+    //方法2
+	int arr[10];
+	test(arr, 10);
+	
+    //方法3
+    int* ptr = NULL;
+    test(ptr, 1);
+    
+    //方法4
+    int* p = (int*)malloc(sizeof(int)*4);
+    test(p, 16);
+    
+    //方法5
+    test(NULL, 1);
+    return 0;
+}
+```
+
+### 二级指针传参
+
+```c
+#include <stdio.h>
+void test(int **p, int sz)
+{}
+int main()
+{	
+    //方法1 --- 一级指针的地址
+    int* num = NULL;
+    test(&num, 1);
+    
+    //方法2 --- 指针数组的数组名
+	int* arr[10];
+	test(arr, 10);
+	
+    //方法3 --- 二级指针本身
+    int** ptr = NULL;
+    test(ptr, 1);
+    
+    //方法4 --- 动态内存分配
+    int** p = (int**)malloc(sizeof(int*)*4);
+    test(p, 16);
+    
+    //方法5 --- 空指针
+    test(NULL, 1);
+    return 0;
+}
+```
+
+## 经典题目
+
+```c
+//第1题
+int a[5] = { 1, 2, 3, 4, 5 };
+//&a + 1跨过一整个数组(5个int)指向数组后面紧邻的位置
+int* ptr = (int*)(&a + 1);
+//a + 1:数组名退化为int*,指向a[1]
+printf("%d,%d", *(a + 1), *(ptr - 1)); // 2 5
+
+
+//第2题
+//指针运算看指向类型的大小
+struct Test
+{
+	int Num;
+	char *pcName;
+	short sDate;
+	char cha[2];
+	short sBa[4];
+}*p;
+struct Test* p = 0x100000;
+//假设p的值为0x100000
+//结构体Test类型的变量大小是20个字节
+int main()
+{
+	printf("%p\n", p + 0x1);//指针运算,类型struct Test*,+20,00000000000100020
+	printf("%p\n", (unsigned long)p + 0x1);//数字运算,+1,0000000000100001
+	printf("%p\n", (unsigned int*)p + 0x1);//指针运算,+4,0000000000100004
+	return 0;
+}
+
+
+//第3题
+int a[4] = { 1, 2, 3, 4 };
+//&a是int (*)[4],数组指针,+1跳过整个数组(16字节),指向数组后面
+//ptr1[-1]等价*(ptr1 - 1),往前回退一个int,指向a[3],值是4
+int *ptr1 = (int *)(&a + 1);
+//(int)a把地址转为普通整数,单纯数值+1,指向a[0]内部第二个字节
+//小端下,从这个位置读取4字节:00 00 00 02,结果是0x02000000,输出结果是2000000
+//大端下,64位指针是8字节,int只有4字节,把a的地址强转int,高32位直接丢掉,再加1、转回指针,得到的是一个非法地址,程序崩溃
+int *ptr2 = (int *)((int)a + 1);
+printf( "%x,%x", ptr1[-1], *ptr2);
+
+
+//第4题
+//逗号表达式取最右边的结果,等价于int a[3][2] = { 1, 3, 5 };
+int a[3][2] = { (0, 1), (2, 3), (4, 5) };
+int* p;
+p = a[0];//p指向第1行元素
+printf("%d", p[0]);//取a[0][0],1
+
+
+//第5题
+//&p[4][2] = a首地址 + (4 * 4 + 2) * sizeof(int) = a首地址 + 18 * sizeof(int)
+//&a[4][2] = a首地址 + (4 * 5 + 2) * sizeof(int) = a首地址 + 22 * sizeof(int)
+//-4
+//10000000 00000000 00000000 00000100
+//11111111 11111111 11111111 11111011
+//11111111 11111111 11111111 11111100
+//0xFF FF FF FC
+int a[5][5];
+int(*p)[4];
+p = a;
+printf("%p,%d\n", &p[4][2] - &a[4][2], &p[4][2] - &a[4][2]);
+
+//第6题
+int aa[2][5] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
+//1 2 3 4 5
+//6 7 8 9 10
+int* ptr1 = (int*)(&aa + 1);
+int* ptr2 = (int*)(*(aa + 1));
+//&aa+1跨过整个数组(一共10个int),指向数组后方
+//ptr1 - 1回退1个int,指向最后一个元素10,*(ptr1 - 1)=10
+
+//*(aa + 1)就是第1行数组名,退化成&aa[1][0](指向6)
+//ptr2 - 1回退一个int,aa[0][4],值为5
+printf("%d,%d", *(ptr1 - 1), *(ptr2 - 1));//10,5
+
+
+//第7题
+//pa类型char**,一开始pa = a,pa存&a[0]
+//pa++:向后移动一个char*,pa变成&a[1]
+//*pa就是a[1],指向字符串"at"`
+char *a[] = {"work","at","alibaba"};
+char**pa = a;
+pa++;
+printf("%s\n", *pa);
+
+//第8题
+char *c[] = {"ENTER","NEW","POINT","FIRST"};
+// c[0] → "ENTER"
+// c[1] → "NEW"
+// c[2] → "POINT"
+// c[3] → "FIRST"
+
+char**cp[] = {c+3,c+2,c+1,c};
+// cp[0] = &c[3]
+// cp[1] = &c[2]
+// cp[2] = &c[1]
+// cp[3] = &c[0]
+
+char*** cpp = cp;
+// cpp 初始 = &cp[0]
+
+printf("%s\n", **++cpp);//POINT
+//cpp -> &cp[0],++cpp -> &cp[1],*cpp = cp[1] = &c[2] = c + 2,**cpp=c[2]
+printf("%s\n", *--*++cpp+3);
+//cpp -> &cp[1] -> cp+2
+//++cpp->cp[2],*cpp->cp[2] = c+1
+//--(c+1) = c+0,*(c+0)="ENTER","ENTER" + 3 = "ER"
+printf("%s\n", *cpp[-2]+3);
+//cpp=&cp[2],*cpp[-2] = *(cpp-2) = cp[0] = &c[3] = "FIRST","FIRST"+3=ST
+printf("%s\n", cpp[-1][-1]+1);
+//cpp[-1][-1]==*( (c+2) - 1 ) ==c[1] == "NEW","NEW"+1="EW"
+```
+
+
 
 # 结构体
 
